@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission Kid</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Tajawal', sans-serif;
+    }
+    .page {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+    .page.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+    }
+    @keyframes starPop {
+      0% { transform: scale(0) rotate(0deg); opacity: 0; }
+      50% { transform: scale(1.3) rotate(180deg); opacity: 1; }
+      100% { transform: scale(1) rotate(360deg); opacity: 1; }
+    }
+    @keyframes confetti {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+    }
+    .bounce { animation: bounce 1s infinite; }
+    .pulse { animation: pulse 2s infinite; }
+    .wiggle { animation: wiggle 0.5s ease-in-out; }
+    .star-pop { animation: starPop 0.6s ease forwards; }
+    .task-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+    .nav-item.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    .progress-ring { transition: stroke-dashoffset 0.5s ease; }
+    .gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .gradient-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+    .gradient-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .gradient-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    .gradient-orange { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px rgba(102, 126, 234, 0.15);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+    .time-slot {
+      transition: all 0.3s ease;
+    }
+    .time-slot:hover {
+      transform: scale(1.02);
+    }
+    .notification-badge {
+      animation: pulse 2s infinite;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50"><!-- Splash Screen -->
+  <div id="splash-screen" class="page active flex-col items-center justify-center h-full">
+   <div class="text-center">
+    <div class="mb-8 bounce">
+     <svg class="w-32 h-32 mx-auto" viewbox="0 0 120 120"><defs>
+       <lineargradient id="rocketGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#667eea" />
+        <stop offset="100%" style="stop-color:#764ba2" />
+       </lineargradient>
+      </defs> <circle cx="60" cy="60" r="55" fill="url(#rocketGrad)" opacity="0.1" /> <path d="M60 25 L75 55 L70 55 L70 80 L50 80 L50 55 L45 55 Z" fill="url(#rocketGrad)" /> <circle cx="60" cy="50" r="8" fill="white" /> <path d="M45 80 L40 95 L50 85 Z" fill="#f5576c" /> <path d="M75 80 L80 95 L70 85 Z" fill="#f5576c" /> <ellipse cx="60" cy="92" rx="12" ry="6" fill="#fee140" opacity="0.8" /> <ellipse cx="60" cy="95" rx="8" ry="4" fill="#fa709a" />
+     </svg>
+    </div>
+    <h1 id="app-title-splash" class="text-5xl font-extrabold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">Mission Kid</h1>
+    <p class="text-gray-500 text-lg mb-8">رحلة نحو النجاح والتنظيم! 🌟</p><button onclick="navigateTo('onboarding-1')" class="gradient-primary text-white px-10 py-4 rounded-full text-xl font-bold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"> هيا نبدأ المغامرة! 🚀 </button>
+   </div>
+   <div class="absolute bottom-8 flex gap-3"><span class="w-3 h-3 rounded-full bg-indigo-400"></span> <span class="w-3 h-3 rounded-full bg-purple-300"></span> <span class="w-3 h-3 rounded-full bg-pink-300"></span>
+   </div>
+  </div><!-- Onboarding 1 -->
+  <div id="onboarding-1" class="page flex-col items-center justify-center h-full px-6">
+   <div class="text-center max-w-md">
+    <div class="mb-8">
+     <svg class="w-48 h-48 mx-auto" viewbox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#e0e7ff" opacity="0.5" /> <circle cx="100" cy="70" r="35" fill="#fbbf24" /> <ellipse cx="100" cy="140" rx="45" ry="35" fill="#667eea" /> <circle cx="88" cy="65" r="5" fill="#1f2937" /> <circle cx="112" cy="65" r="5" fill="#1f2937" /> <path d="M90 80 Q100 90 110 80" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round" /> <rect x="70" y="110" width="60" height="8" rx="4" fill="white" opacity="0.3" />
+     </svg>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">أهلاً بك يا بطل! 👋</h2>
+    <p class="text-gray-600 text-lg mb-8">سنساعدك على تنظيم وقتك بين المذاكرة واللعب والمهام بطريقة ممتعة!</p>
+    <div class="flex justify-center gap-2 mb-8"><span class="w-10 h-2 rounded-full bg-indigo-500"></span> <span class="w-10 h-2 rounded-full bg-gray-200"></span> <span class="w-10 h-2 rounded-full bg-gray-200"></span>
+    </div><button onclick="navigateTo('onboarding-2')" class="gradient-primary text-white px-8 py-3 rounded-full text-lg font-bold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"> التالي ← </button>
+   </div>
+  </div><!-- Onboarding 2 -->
+  <div id="onboarding-2" class="page flex-col items-center justify-center h-full px-6">
+   <div class="text-center max-w-md">
+    <div class="mb-8">
+     <svg class="w-48 h-48 mx-auto" viewbox="0 0 200 200"><rect x="40" y="50" width="120" height="100" rx="15" fill="#667eea" /> <rect x="50" y="60" width="100" height="80" rx="10" fill="white" /> <rect x="60" y="75" width="35" height="25" rx="5" fill="#38ef7d" /> <rect x="105" y="75" width="35" height="25" rx="5" fill="#4facfe" /> <rect x="60" y="108" width="35" height="25" rx="5" fill="#f5576c" /> <rect x="105" y="108" width="35" height="25" rx="5" fill="#fbbf24" /> <circle cx="100" cy="40" r="15" fill="#764ba2" /> <path d="M95 40 L100 45 L108 35" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+     </svg>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">نظّم يومك! 📅</h2>
+    <p class="text-gray-600 text-lg mb-8">أضف مهامك ومواعيدك واحصل على تنبيهات ذكية لتنجز كل شيء في وقته!</p>
+    <div class="flex justify-center gap-2 mb-8"><span class="w-10 h-2 rounded-full bg-gray-200"></span> <span class="w-10 h-2 rounded-full bg-indigo-500"></span> <span class="w-10 h-2 rounded-full bg-gray-200"></span>
+    </div>
+    <div class="flex gap-4 justify-center"><button onclick="navigateTo('onboarding-1')" class="text-gray-500 px-6 py-3 rounded-full text-lg font-medium hover:bg-gray-100 transition-all"> ← السابق </button> <button onclick="navigateTo('onboarding-3')" class="gradient-primary text-white px-8 py-3 rounded-full text-lg font-bold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"> التالي ← </button>
+    </div>
+   </div>
+  </div><!-- Onboarding 3 -->
+  <div id="onboarding-3" class="page flex-col items-center justify-center h-full px-6">
+   <div class="text-center max-w-md">
+    <div class="mb-8">
+     <svg class="w-48 h-48 mx-auto" viewbox="0 0 200 200"><circle cx="100" cy="100" r="70" fill="#fef3c7" /> <polygon points="100,30 115,70 160,75 125,105 135,150 100,125 65,150 75,105 40,75 85,70" fill="#fbbf24" /> <circle cx="85" cy="90" r="8" fill="#1f2937" /> <circle cx="115" cy="90" r="8" fill="#1f2937" /> <path d="M80 115 Q100 135 120 115" stroke="#1f2937" stroke-width="4" fill="none" stroke-linecap="round" />
+     </svg>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">اجمع النجوم! ⭐</h2>
+    <p class="text-gray-600 text-lg mb-8">أكمل مهامك واحصل على نجوم ومكافآت رائعة لتصبح بطلاً حقيقياً!</p>
+    <div class="flex justify-center gap-2 mb-8"><span class="w-10 h-2 rounded-full bg-gray-200"></span> <span class="w-10 h-2 rounded-full bg-gray-200"></span> <span class="w-10 h-2 rounded-full bg-indigo-500"></span>
+    </div>
+    <div class="flex gap-4 justify-center"><button onclick="navigateTo('onboarding-2')" class="text-gray-500 px-6 py-3 rounded-full text-lg font-medium hover:bg-gray-100 transition-all"> ← السابق </button> <button onclick="navigateTo('home')" class="gradient-success text-white px-8 py-3 rounded-full text-lg font-bold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"> ابدأ الآن! 🎉 </button>
+    </div>
+   </div>
+  </div><!-- Main App Container -->
+  <div id="home" class="page flex-col h-full"><!-- Header -->
+   <header class="glass-effect px-5 py-4 flex items-center justify-between border-b border-gray-100">
+    <div class="flex items-center gap-3">
+     <div class="w-12 h-12 rounded-full gradient-primary flex items-center justify-center text-white text-xl">
+      👦
+     </div>
+     <div>
+      <p class="text-sm text-gray-500">صباح الخير</p>
+      <h2 id="welcome-text" class="text-lg font-bold text-gray-800">مرحباً يا بطل! 🌟</h2>
+     </div>
+    </div>
+    <div class="flex items-center gap-3"><button onclick="navigateTo('notifications')" class="relative p-2 hover:bg-gray-100 rounded-full transition-all">
+      <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+      </svg><span class="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full notification-badge"></span> </button> <button onclick="navigateTo('profile')" class="p-2 hover:bg-gray-100 rounded-full transition-all">
+      <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg></button>
+    </div>
+   </header><!-- Content -->
+   <main class="flex-1 overflow-y-auto px-5 py-4"><!-- Stats Cards -->
+    <div class="grid grid-cols-3 gap-3 mb-6">
+     <div class="glass-effect rounded-2xl p-4 card-shadow text-center">
+      <div class="text-3xl mb-1">
+       ⭐
+      </div>
+      <p class="text-2xl font-bold text-indigo-600">245</p>
+      <p class="text-xs text-gray-500">نجومي</p>
+     </div>
+     <div class="glass-effect rounded-2xl p-4 card-shadow text-center">
+      <div class="text-3xl mb-1">
+       🏆
+      </div>
+      <p class="text-2xl font-bold text-amber-500">12</p>
+      <p class="text-xs text-gray-500">أوسمة</p>
+     </div>
+     <div class="glass-effect rounded-2xl p-4 card-shadow text-center">
+      <div class="text-3xl mb-1">
+       🔥
+      </div>
+      <p class="text-2xl font-bold text-orange-500">7</p>
+      <p class="text-xs text-gray-500">أيام متتالية</p>
+     </div>
+    </div><!-- Today's Progress -->
+    <div class="glass-effect rounded-2xl p-5 card-shadow mb-6">
+     <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-gray-800">تقدم اليوم 📊</h3><span class="text-sm text-indigo-600 font-medium">4/6 مهام</span>
+     </div>
+     <div class="relative h-4 bg-gray-100 rounded-full overflow-hidden mb-3">
+      <div class="absolute inset-y-0 right-0 gradient-primary rounded-full transition-all duration-500" style="width: 66%"></div>
+     </div>
+     <div class="flex justify-between text-sm"><span class="text-gray-500">أحسنت! أكمل مهمتين أخريين</span> <span class="font-bold text-indigo-600">66%</span>
+     </div>
+    </div><!-- Quick Actions -->
+    <h3 class="text-lg font-bold text-gray-800 mb-4">الأنشطة 🎯</h3>
+    <div class="grid grid-cols-2 gap-4 mb-6"><button onclick="navigateTo('study')" class="glass-effect rounded-2xl p-5 card-shadow text-center task-card transition-all duration-300 hover:border-2 hover:border-indigo-300">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl gradient-primary flex items-center justify-center text-3xl">
+       📚
+      </div><p class="font-bold text-gray-800">المذاكرة</p><p class="text-xs text-gray-500 mt-1">3 مواد اليوم</p></button> <button onclick="navigateTo('play')" class="glass-effect rounded-2xl p-5 card-shadow text-center task-card transition-all duration-300 hover:border-2 hover:border-green-300">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl gradient-success flex items-center justify-center text-3xl">
+       🎮
+      </div><p class="font-bold text-gray-800">وقت اللعب</p><p class="text-xs text-gray-500 mt-1">45 دقيقة متبقية</p></button> <button onclick="navigateTo('chores')" class="glass-effect rounded-2xl p-5 card-shadow text-center task-card transition-all duration-300 hover:border-2 hover:border-pink-300">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl gradient-warning flex items-center justify-center text-3xl">
+       🏠
+      </div><p class="font-bold text-gray-800">المهام المنزلية</p><p class="text-xs text-gray-500 mt-1">2 مهام متبقية</p></button> <button onclick="navigateTo('schedule')" class="glass-effect rounded-2xl p-5 card-shadow text-center task-card transition-all duration-300 hover:border-2 hover:border-blue-300">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl gradient-info flex items-center justify-center text-3xl">
+       📅
+      </div><p class="font-bold text-gray-800">المواعيد</p><p class="text-xs text-gray-500 mt-1">درس الساعة 4</p></button>
+    </div><!-- Upcoming -->
+    <h3 class="text-lg font-bold text-gray-800 mb-4">القادم قريباً ⏰</h3>
+    <div class="space-y-3 mb-24">
+     <div class="glass-effect rounded-xl p-4 card-shadow flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center text-2xl">
+       📖
+      </div>
+      <div class="flex-1">
+       <p class="font-bold text-gray-800">مذاكرة الرياضيات</p>
+       <p class="text-sm text-gray-500">الساعة 3:00 م</p>
+      </div>
+      <div class="text-xs px-3 py-1 rounded-full bg-blue-100 text-blue-600 font-medium">
+       بعد 30 د
+      </div>
+     </div>
+     <div class="glass-effect rounded-xl p-4 card-shadow flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center text-2xl">
+       ⚽
+      </div>
+      <div class="flex-1">
+       <p class="font-bold text-gray-800">تمرين كرة القدم</p>
+       <p class="text-sm text-gray-500">الساعة 5:00 م</p>
+      </div>
+      <div class="text-xs px-3 py-1 rounded-full bg-purple-100 text-purple-600 font-medium">
+       بعد ساعتين
+      </div>
+     </div>
+    </div>
+   </main><!-- Bottom Navigation -->
+   <nav class="glass-effect border-t border-gray-100 px-4 py-2 flex justify-around items-center"><button onclick="navigateTo('home')" class="nav-item active flex flex-col items-center p-2 rounded-xl transition-all">
+     <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+     </svg><span class="text-xs mt-1 font-medium">الرئيسية</span> </button> <button onclick="navigateTo('schedule')" class="nav-item flex flex-col items-center p-2 rounded-xl text-gray-400 hover:text-indigo-600 transition-all">
+     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+     </svg><span class="text-xs mt-1 font-medium">الجدول</span> </button> <button onclick="navigateTo('add-task')" class="nav-item flex flex-col items-center -mt-6">
+     <div class="w-14 h-14 rounded-full gradient-primary flex items-center justify-center text-white shadow-lg hover:shadow-xl transform hover:scale-110 transition-all">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+      </svg>
+     </div></button> <button onclick="navigateTo('rewards')" class="nav-item flex flex-col items-center p-2 rounded-xl text-gray-400 hover:text-indigo-600 transition-all">
+     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+     </svg><span class="text-xs mt-1 font-medium">المكافآت</span> </button> <button onclick="navigateTo('profile')" class="nav-item flex flex-col items-center p-2 rounded-xl text-gray-400 hover:text-indigo-600 transition-all">
+     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+     </svg><span class="text-xs mt-1 font-medium">حسابي</span> </button>
+   </nav>
+  </div><!-- Study Page -->
+  <div id="study" class="page flex-col h-full">
+   <header class="glass-effect px-5 py-4 flex items-center gap-4 border-b border-gray-100"><button onclick="navigateTo('home')" class="p-2 hover:bg-gray-100 rounded-full transition-all">
+     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+     </svg></button>
+    <h1 class="text-xl font-bold text-gray-800">المذاكرة 📚</h1>
+   </header>
+   <main class="flex-1 overflow-y-auto px-5 py-4"><!-- Study Timer -->
+    <div class="glass-effect rounded-2xl p-6 card-shadow mb-6 text-center">
+     <p class="text-gray-500 mb-2">وقت المذاكرة</p>
+     <div class="text-5xl font-bold text-indigo-600 mb-4" id="study-timer">
+      25:00
+     </div>
+     <div class="flex justify-center gap-4"><button onclick="toggleTimer()" id="timer-btn" class="gradient-primary text-white px-6 py-3 rounded-full font-bold shadow-lg hover:shadow-xl transition-all"> ▶️ ابدأ </button> <button onclick="resetTimer()" class="bg-gray-100 text-gray-600 px-6 py-3 rounded-full font-bold hover:bg-gray-200 transition-all"> 🔄 إعادة </button>
+     </div>
+    </div><!-- Subjects -->
+    <h3 class="text-lg font-bold text-gray-800 mb-4">المواد الدراسية</h3>
+    <div class="space-y-3">
+     <div class="glass-effect rounded-xl p-4 card-shadow flex items-center gap-4 task-card transition-all" onclick="showSubjectDetail('math')">
+      <div class="w-14 h-14 rounded-xl bg-blue-100 flex items-center justify-center text-2xl">
+       ➕
+      </div>
+      <div class="flex-1">
+       <p class="font-bold text-gray-800">الرياضيات</p>
+       <p class="text-sm text-gray-500">الفصل الثالث - الكسور</p>
+       <div class="mt-2 h-2 bg-gray-100 rounded-full overflow-hidden">
+        <div class="h-full bg-blue-500 rounded-full" style="width: 60%"></div>
+       </div>
+      </div><span class="text-indigo-600 font-bold">60%</span>
+     </div>
+     <div class="glass-effect rounded-xl p-4 card-shadow flex items-center gap-4 task-card transition-all">
+      <div class="w-14 h-14 rounded-xl bg-green-100 flex items-center justify-center text-2xl">
+       🔬
+      </div>
+      <div class="flex-1">
+       <p class="font-bold text-gray-800">العلوم</p>
+       <p class="text-sm text-gray-500">النباتات والحيوانات</p>
+       <div class="mt-2 h-2 bg-gray-100 rounded-full overflow-hidden">
+        <div class="h-full bg-green-500 rounded-full" style="width: 40%"></div>
+       </div>
+      </div><span class="text-green-600 font-bold">40%</span>
+     </div>
+     <div class="glass-effect rounded-xl p-4 card-shadow flex items-center gap-4 task-card transition-all">
+      <div class="w-14 h-14 rounded-xl bg-amber-100 flex items-center justify-center text-2xl">
+       📝
+      </div>
+      <div class="flex-1">
+       <p class="font-bold text-gray-800">اللغة العربية</p>
+       <p class="text-sm text-gray-500">القراءة والإملاء</p>
+       <div class="mt-2 h-2 bg-gray-100 rounded-full overflow-hidden">
+        <div class="h-full bg-amber-500 rounded-full" style="width: 80%"></div>
+       </div>
+      </div><span class="text-amber-600 font-bold">80%</span>
+     </div>
+    </div>
+   </main>
+  </div><!-- Play Time Page -->
+  <div id="play" class="page flex-col h-full">
+   <header class="glass-effect px-5 py-4 flex items-center gap-4 border-b border-gray-100"><button onclick="navigateTo('home')" class="p-2 hover:bg-gray-100 rounded-full transition-all">
+     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+     </svg></button>
+    <h1 class="text-xl font-bold text-gray-800">وقت اللعب 🎮</h1>
+   </header>
+   <main class="flex-1 overflow-y-auto px-5 py-4"><!-- Play Time Balance -->
+    <div class="glass-effect rounded-2xl p-6 card-shadow mb-6 text-center">
+     <div class="relative w-40 h-40 mx-auto mb-4">
+      <svg class="w-full h-full transform -rotate-90"><circle cx="80" cy="80" r="70" stroke="#e5e7eb" stroke-width="12" fill="none" /> <circle cx="80" cy="80" r="70" stroke="url(#playGrad)" stroke-width="12" fill="none" stroke-dasharray="440" stroke-dashoffset="176" stroke-linecap="round" class="progress-ring" /> <defs>
+        <lineargradient id="playGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+         <stop offset="0%" style="stop-color:#11998e" />
+         <stop offset="100%" style="stop-color:#38ef7d" />
+        </lineargradient>
+       </defs>
+      </svg>
+      <div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-4xl font-bold text-gray-800">45</span> <span class="text-sm text-gray-500">دقيقة متبقية</span>
+      </div>
+     </div>
+     <p class="text-gray-600">رصيد اللعب المتبقي لليوم</p>
+     <p class="text-sm text-green-600 mt-2">🌟 أكمل مهمة واحصل على 15 دقيقة إضافية!</p>
+    </div><!-- Play Activities -->
+    <h3 class="text-lg font-bold text-gray-800 mb-4">أنشطة اللعب</h3>
+    <div class="grid grid-cols-2 gap-4">
+     <div class="glass-effect rounded-2xl p-4 card-shadow text-center task-card transition-all">
+      <div class="text-4xl mb-2">
+       🎮
+      </div>
+      <p class="font-bold text-gray-800">ألعاب فيديو</p>
+      <p class="text-xs text-gray-500">30 د كحد أقصى</p>
+     </div>
+     <div class="glass-effect rounded-2xl p-4 card-shadow text-center task-card transition-all">
+      <div class="text-4xl mb-2">
+       📱
+      </div>
+      <p class="font-bold text-gray-800">التابلت</p>
+      <p class="text-xs text-gray-500">ألعاب تعليمية</p>
+     </div>
+     <div class="glass-effect rounded-2xl p-4 card-shadow text-center task-card transition-all">
+      <div class="text-4xl mb-2">
+       🏃
+      </div>
+      <p class="font-bold text-gray-800">اللعب بالخارج</p>
+      <p class="text-xs text-gray-500">بدون حد زمني</p>
+     </div>
+     <div class="glass-effect rounded-2xl p-4 card-shadow text-center task-card transition-all">
+      <div class="text-4xl mb-2">
+       🎨
+      </div>
+      <p class="font-bold text-gray-800">الرسم والتلوين</p>
+      <p class="text-xs text-gray-500">نشاط إبداعي</p>
+     </div>
+    </div>
+   </main>
+  </div><!-- Chores Page -->
+  <div id="chores" class="page flex-col h-full">
+   <header class="glass-effect px-5 py-4 flex items-center gap-4 border-b border-gray-100"><button onclick="navigateTo('home')" class="p-2 hover:bg-gray-100 rounded-full transition-all">
+     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+     </svg></button>
+    <h1 class="text-xl font-bold text-gray-800">المهام المنزلية 🏠</h1>
+   </header>
+   <main class="flex-1 overflow-y-auto px-5 py-4">
+    <div class="space-y-3">
+     <div class="glass-effect rounded-xl p-4 card-shadow flex items-center gap-4" onclick="toggleChore(this)">
+      <div class="w-8 h-8 rounded-full border-2 border-green-500 bg-green-500 flex items-center justify-center">
+       <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+       </svg>
+      </div>
+      <div class="flex-1">
+       <p class="font-bold text-gray-400 line-through">ترتيب السرير</p>
+       <p class="text-sm text-gray-400">+5 نجوم ✓</p>
+      </div><span class="text-2xl">🛏️</span>
+     </div>
+     <div class="glass-effect rounded-xl p-4 card-shadow flex items-center gap-4" onclick="toggleChore(this)">
+      <div class="w-8 h-8 rounded-full border-2 border-green-500 bg-green-500 flex items-center justify-center">
+       <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+       </svg>
+      </div>
+      <div class="flex-1">
+       <p class="font-bold text-gray-400 line-through">ترتيب الألعاب</p>
+       <p class="text-sm text-gray-400">+5 نجوم ✓</p>
+      </div><span class="text-2xl">🧸</span>
+     </div>
+     <div class="glass-effect rounded-xl p-4 card-shadow flex items-center gap-4 border-2 border-pink-200" onclick="completeChore(this)">
+      <div class="w-8 h-8 rounded-full border-2 border-gray-300 flex items-center justify-center"></div>
+      <div class="flex-1">
+       <p class="font-bold text-gray-800">غسل الأسنان (مساءً)</p>
+       <p class="text-sm text-indigo-500">+5 نجوم</p>
+      </div><span class="text-2xl">🪥</span>
+     </div>
+     <div class="glass-effect rounded-xl p-4 card-shadow flex items-center gap-4 border-2 border-pink-200" onclick="completeChore(this)">
+      <div class="w-8 h-8 rounded-full border-2 border-gray-300 flex items-center justify-center"></div>
+      <div class="flex-1">
+       <p class="font-bold text-gray-800">المساعدة في العشاء</p>
+       <p class="text-sm text-indigo-500">+10 نجوم</p>
+      </div><span class="text-2xl">🍽️</span>
+     </div>
+    </div>
+   </main>
+  </div><!-- Schedule Page -->
+  <div id="schedule" class="page flex-col h-full">
+   <header class="glass-effect px-5 py-4 flex items-center justify-between border-b border-gray-100">
+    <div class="flex items-center gap-4"><button onclick="navigateTo('home')" class="p-2 hover:bg-gray-100 rounded-full transition-all">
+      <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg></button>
+     <h1 class="text-xl font-bold text-gray-800">الجدول 📅</h1>
+    </div><button onclick="navigateTo('add-task')" class="gradient-primary text-white px-4 py-2 rounded-full text-sm font-bold"> + إضافة </button>
+   </header>
+   <main class="flex-1 overflow-y-auto px-5 py-4"><!-- Day Selector -->
+    <div class="flex gap-2 mb-6 overflow-x-auto pb-2"><button class="flex-shrink-0 px-4 py-3 rounded-xl bg-gray-100 text-gray-600 font-medium">أمس</button> <button class="flex-shrink-0 px-4 py-3 rounded-xl gradient-primary text-white font-bold shadow-md">اليوم</button> <button class="flex-shrink-0 px-4 py-3 rounded-xl bg-gray-100 text-gray-600 font-medium">غداً</button> <button class="flex-shrink-0 px-4 py-3 rounded-xl bg-gray-100 text-gray-600 font-medium">السبت</button> <button class="flex-shrink-0 px-4 py-3 rounded-xl bg-gray-100 text-gray-600 font-medium">الأحد</button>
+    </div><!-- Timeline -->
+    <div class="space-y-4">
+     <div class="flex gap-4">
+      <div class="text-sm text-gray-400 w-16 text-left pt-2">
+       7:00 ص
+      </div>
+      <div class="flex-1 glass-effect rounded-xl p-4 card-shadow border-r-4 border-amber-400 time-slot">
+       <p class="font-bold text-gray-800">الاستيقاظ والروتين الصباحي</p>
+       <p class="text-sm text-gray-500">غسل الوجه - الإفطار - ترتيب السرير</p>
+      </div>
+     </div>
+     <div class="flex gap-4">
+      <div class="text-sm text-gray-400 w-16 text-left pt-2">
+       8:00 ص
+      </div>
+      <div class="flex-1 glass-effect rounded-xl p-4 card-shadow border-r-4 border-blue-500 time-slot">
+       <p class="font-bold text-gray-800">🏫 المدرسة</p>
+       <p class="text-sm text-gray-500">حتى الساعة 2:00 م</p>
+      </div>
+     </div>
+     <div class="flex gap-4">
+      <div class="text-sm text-gray-400 w-16 text-left pt-2">
+       2:30 م
+      </div>
+      <div class="flex-1 glass-effect rounded-xl p-4 card-shadow border-r-4 border-green-500 time-slot">
+       <p class="font-bold text-gray-800">🍽️ الغداء والراحة</p>
+       <p class="text-sm text-gray-500">وقت الاسترخاء</p>
+      </div>
+     </div>
+     <div class="flex gap-4">
+      <div class="text-sm text-gray-400 w-16 text-left pt-2">
+       3:00 م
+      </div>
+      <div class="flex-1 glass-effect rounded-xl p-4 card-shadow border-r-4 border-indigo-500 time-slot">
+       <p class="font-bold text-gray-800">📚 وقت المذاكرة</p>
+       <p class="text-sm text-gray-500">الرياضيات والعلوم</p>
+      </div>
+     </div>
+     <div class="flex gap-4">
+      <div class="text-sm text-gray-400 w-16 text-left pt-2">
+       4:00 م
+      </div>
+      <div class="flex-1 glass-effect rounded-xl p-4 card-shadow border-r-4 border-purple-500 time-slot">
+       <p class="font-bold text-gray-800">📖 درس خصوصي - إنجليزي</p>
+       <p class="text-sm text-gray-500">مع الأستاذة سارة</p>
+      </div>
+     </div>
+     <div class="flex gap-4">
+      <div class="text-sm text-gray-400 w-16 text-left pt-2">
+       5:00 م
+      </div>
+      <div class="flex-1 glass-effect rounded-xl p-4 card-shadow border-r-4 border-orange-500 time-slot">
+       <p class="font-bold text-gray-800">⚽ تمرين كرة القدم</p>
+       <p class="text-sm text-gray-500">النادي الرياضي</p>
+      </div>
+     </div>
+     <div class="flex gap-4">
+      <div class="text-sm text-gray-400 w-16 text-left pt-2">
+       7:00 م
+      </div>
+      <div class="flex-1 glass-effect rounded-xl p-4 card-shadow border-r-4 border-pink-500 time-slot">
+       <p class="font-bold text-gray-800">🎮 وقت اللعب الحر</p>
+       <p class="text-sm text-gray-500">45 دقيقة</p>
+      </div>
+     </div>
+     <div class="flex gap-4">
+      <div class="text-sm text-gray-400 w-16 text-left pt-2">
+       8:00 م
+      </div>
+      <div class="flex-1 glass-effect rounded-xl p-4 card-shadow border-r-4 border-teal-500 time-slot">
+       <p class="font-bold text-gray-800">🌙 الروتين المسائي</p>
+       <p class="text-sm text-gray-500">العشاء - الاستحمام - النوم</p>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div><!-- Add Task Page -->
+  <div id="add-task" class="page flex-col h-full">
+   <header class="glass-effect px-5 py-4 flex items-center justify-between border-b border-gray-100">
+    <div class="flex items-center gap-4"><button onclick="navigateTo('home')" class="p-2 hover:bg-gray-100 rounded-full transition-all">
+      <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg></button>
+     <h1 class="text-xl font-bold text-gray-800">إضافة مهمة ✨</h1>
+    </div>
+   </header>
+   <main class="flex-1 overflow-y-auto px-5 py-4">
+    <form id="add-task-form" class="space-y-5" onsubmit="handleAddTask(event)"><!-- Task Type -->
+     <div><label class="block text-sm font-bold text-gray-700 mb-3">نوع المهمة</label>
+      <div class="grid grid-cols-4 gap-3"><button type="button" class="task-type-btn active p-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 text-center" data-type="study"> <span class="text-2xl block mb-1">📚</span> <span class="text-xs font-medium text-indigo-600">مذاكرة</span> </button> <button type="button" class="task-type-btn p-3 rounded-xl border-2 border-gray-200 bg-white text-center" data-type="chore"> <span class="text-2xl block mb-1">🏠</span> <span class="text-xs font-medium text-gray-600">مهمة منزلية</span> </button> <button type="button" class="task-type-btn p-3 rounded-xl border-2 border-gray-200 bg-white text-center" data-type="appointment"> <span class="text-2xl block mb-1">📅</span> <span class="text-xs font-medium text-gray-600">موعد</span> </button> <button type="button" class="task-type-btn p-3 rounded-xl border-2 border-gray-200 bg-white text-center" data-type="activity"> <span class="text-2xl block mb-1">⚽</span> <span class="text-xs font-medium text-gray-600">نشاط</span> </button>
+      </div>
+     </div><!-- Task Name -->
+     <div><label for="task-name" class="block text-sm font-bold text-gray-700 mb-2">اسم المهمة</label> <input type="text" id="task-name" placeholder="مثال: مذاكرة الرياضيات" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-indigo-500 transition-all">
+     </div><!-- Time -->
+     <div class="grid grid-cols-2 gap-4">
+      <div><label for="task-time" class="block text-sm font-bold text-gray-700 mb-2">الوقت</label> <input type="time" id="task-time" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-indigo-500 transition-all">
+      </div>
+      <div><label for="task-duration" class="block text-sm font-bold text-gray-700 mb-2">المدة</label> <select id="task-duration" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-indigo-500 transition-all"> <option value="15">15 دقيقة</option> <option value="30" selected>30 دقيقة</option> <option value="45">45 دقيقة</option> <option value="60">ساعة</option> <option value="90">ساعة ونصف</option> <option value="120">ساعتين</option> </select>
+      </div>
+     </div><!-- Stars Reward -->
+     <div><label class="block text-sm font-bold text-gray-700 mb-2">مكافأة النجوم ⭐</label>
+      <div class="flex gap-3"><button type="button" class="star-btn px-4 py-2 rounded-full border-2 border-gray-200 text-sm font-medium" data-stars="5">5 نجوم</button> <button type="button" class="star-btn active px-4 py-2 rounded-full border-2 border-amber-400 bg-amber-50 text-amber-600 text-sm font-medium" data-stars="10">10 نجوم</button> <button type="button" class="star-btn px-4 py-2 rounded-full border-2 border-gray-200 text-sm font-medium" data-stars="15">15 نجمة</button> <button type="button" class="star-btn px-4 py-2 rounded-full border-2 border-gray-200 text-sm font-medium" data-stars="20">20 نجمة</button>
+      </div>
+     </div><!-- Reminder -->
+     <div class="flex items-center justify-between glass-effect rounded-xl p-4">
+      <div class="flex items-center gap-3"><span class="text-2xl">🔔</span>
+       <div>
+        <p class="font-bold text-gray-800">تنبيه قبل الموعد</p>
+        <p class="text-sm text-gray-500">سيصلك تنبيه قبل 10 دقائق</p>
+       </div>
+      </div><label class="relative inline-flex items-center cursor-pointer"> <input type="checkbox" checked class="sr-only peer">
+       <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div></label>
+     </div><!-- Repeat -->
+     <div><label class="block text-sm font-bold text-gray-700 mb-2">التكرار</label>
+      <div class="flex gap-2 flex-wrap"><button type="button" class="repeat-btn px-4 py-2 rounded-full border-2 border-indigo-500 bg-indigo-50 text-indigo-600 text-sm font-medium">مرة واحدة</button> <button type="button" class="repeat-btn px-4 py-2 rounded-full border-2 border-gray-200 text-gray-600 text-sm font-medium">يومياً</button> <button type="button" class="repeat-btn px-4 py-2 rounded-full border-2 border-gray-200 text-gray-600 text-sm font-medium">أيام الأسبوع</button> <button type="button" class="repeat-btn px-4 py-2 rounded-full border-2 border-gray-200 text-gray-600 text-sm font-medium">أسبوعياً</button>
+      </div>
+     </div><!-- Submit Button --> <button type="submit" class="w-full gradient-primary text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all"> حفظ المهمة ✓ </button>
+    </form>
+   </main>
+  </div><!-- Rewards Page -->
+  <div id="rewards" class="page flex-col h-full">
+   <header class="glass-effect px-5 py-4 flex items-center gap-4 border-b border-gray-100"><button onclick="navigateTo('home')" class="p-2 hover:bg-gray-100 rounded-full transition-all">
+     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+     </svg></button>
+    <h1 class="text-xl font-bold text-gray-800">المكافآت 🎁</h1>
+   </header>
+   <main class="flex-1 overflow-y-auto px-5 py-4"><!-- Stars Balance -->
+    <div class="glass-effect rounded-2xl p-6 card-shadow mb-6 text-center gradient-orange text-white">
+     <p class="opacity-80 mb-1">رصيد النجوم</p>
+     <div class="text-5xl font-bold mb-2">
+      ⭐ 245
+     </div>
+     <p class="text-sm opacity-80">أكمل المهام لتجمع المزيد!</p>
+    </div><!-- Available Rewards -->
+    <h3 class="text-lg font-bold text-gray-800 mb-4">مكافآت متاحة</h3>
+    <div class="grid grid-cols-2 gap-4 mb-6">
+     <div class="glass-effect rounded-2xl p-4 card-shadow text-center task-card transition-all">
+      <div class="text-4xl mb-2">
+       🍦
+      </div>
+      <p class="font-bold text-gray-800">آيس كريم</p>
+      <p class="text-sm text-indigo-600 font-bold mt-1">50 ⭐</p><button class="mt-3 w-full py-2 rounded-full gradient-primary text-white text-sm font-bold">استبدال</button>
+     </div>
+     <div class="glass-effect rounded-2xl p-4 card-shadow text-center task-card transition-all">
+      <div class="text-4xl mb-2">
+       🎬
+      </div>
+      <p class="font-bold text-gray-800">فيلم عائلي</p>
+      <p class="text-sm text-indigo-600 font-bold mt-1">100 ⭐</p><button class="mt-3 w-full py-2 rounded-full gradient-primary text-white text-sm font-bold">استبدال</button>
+     </div>
+     <div class="glass-effect rounded-2xl p-4 card-shadow text-center task-card transition-all">
+      <div class="text-4xl mb-2">
+       🎮
+      </div>
+      <p class="font-bold text-gray-800">ساعة لعب إضافية</p>
+      <p class="text-sm text-indigo-600 font-bold mt-1">75 ⭐</p><button class="mt-3 w-full py-2 rounded-full gradient-primary text-white text-sm font-bold">استبدال</button>
+     </div>
+     <div class="glass-effect rounded-2xl p-4 card-shadow text-center task-card transition-all opacity-60">
+      <div class="text-4xl mb-2">
+       🎢
+      </div>
+      <p class="font-bold text-gray-800">رحلة ترفيهية</p>
+      <p class="text-sm text-red-500 font-bold mt-1">500 ⭐</p><button class="mt-3 w-full py-2 rounded-full bg-gray-200 text-gray-500 text-sm font-bold">تحتاج 255 ⭐</button>
+     </div>
+    </div><!-- Badges -->
+    <h3 class="text-lg font-bold text-gray-800 mb-4">الأوسمة المكتسبة 🏆</h3>
+    <div class="flex gap-4 overflow-x-auto pb-4">
+     <div class="flex-shrink-0 text-center">
+      <div class="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center text-3xl mb-2">
+       🌟
+      </div>
+      <p class="text-xs font-medium text-gray-600">نجم الأسبوع</p>
+     </div>
+     <div class="flex-shrink-0 text-center">
+      <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-3xl mb-2">
+       📚
+      </div>
+      <p class="text-xs font-medium text-gray-600">المجتهد</p>
+     </div>
+     <div class="flex-shrink-0 text-center">
+      <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center text-3xl mb-2">
+       🏠
+      </div>
+      <p class="text-xs font-medium text-gray-600">المساعد</p>
+     </div>
+     <div class="flex-shrink-0 text-center">
+      <div class="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center text-3xl mb-2">
+       🔥
+      </div>
+      <p class="text-xs font-medium text-gray-600">7 أيام متتالية</p>
+     </div>
+     <div class="flex-shrink-0 text-center opacity-40">
+      <div class="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center text-3xl mb-2">
+       🏆
+      </div>
+      <p class="text-xs font-medium text-gray-400">بطل الشهر</p>
+     </div>
+    </div>
+   </main>
+  </div><!-- Notifications Page -->
+  <div id="notifications" class="page flex-col h-full">
+   <header class="glass-effect px-5 py-4 flex items-center gap-4 border-b border-gray-100"><button onclick="navigateTo('home')" class="p-2 hover:bg-gray-100 rounded-full transition-all">
+     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+     </svg></button>
+    <h1 class="text-xl font-bold text-gray-800">التنبيهات 🔔</h1>
+   </header>
+   <main class="flex-1 overflow-y-auto px-5 py-4">
+    <div class="space-y-3">
+     <div class="glass-effect rounded-xl p-4 card-shadow border-r-4 border-indigo-500">
+      <div class="flex items-start gap-3">
+       <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-xl">
+        📚
+       </div>
+       <div class="flex-1">
+        <p class="font-bold text-gray-800">حان وقت مذاكرة الرياضيات!</p>
+        <p class="text-sm text-gray-500">الآن - لديك 30 دقيقة</p>
+       </div><span class="text-xs text-indigo-500 font-medium">الآن</span>
+      </div>
+     </div>
+     <div class="glass-effect rounded-xl p-4 card-shadow border-r-4 border-green-500">
+      <div class="flex items-start gap-3">
+       <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-xl">
+        ⭐
+       </div>
+       <div class="flex-1">
+        <p class="font-bold text-gray-800">أحسنت! حصلت على 10 نجوم</p>
+        <p class="text-sm text-gray-500">أكملت مهمة ترتيب الغرفة</p>
+       </div><span class="text-xs text-gray-400">منذ 15 د</span>
+      </div>
+     </div>
+     <div class="glass-effect rounded-xl p-4 card-shadow border-r-4 border-amber-500">
+      <div class="flex items-start gap-3">
+       <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-xl">
+        🏆
+       </div>
+       <div class="flex-1">
+        <p class="font-bold text-gray-800">وسام جديد!</p>
+        <p class="text-sm text-gray-500">حصلت على وسام "7 أيام متتالية"</p>
+       </div><span class="text-xs text-gray-400">منذ ساعة</span>
+      </div>
+     </div>
+     <div class="glass-effect rounded-xl p-4 card-shadow border-r-4 border-purple-500">
+      <div class="flex items-start gap-3">
+       <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-xl">
+        ⚽
+       </div>
+       <div class="flex-1">
+        <p class="font-bold text-gray-800">تذكير: تمرين كرة القدم</p>
+        <p class="text-sm text-gray-500">الساعة 5:00 م في النادي</p>
+       </div><span class="text-xs text-gray-400">منذ ساعتين</span>
+      </div>
+     </div>
+     <div class="glass-effect rounded-xl p-4 card-shadow">
+      <div class="flex items-start gap-3">
+       <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-xl">
+        💬
+       </div>
+       <div class="flex-1">
+        <p class="font-bold text-gray-800">رسالة من ماما</p>
+        <p class="text-sm text-gray-500">أحسنت يا بطل! فخورة بك ❤️</p>
+       </div><span class="text-xs text-gray-400">أمس</span>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div><!-- Profile Page -->
+  <div id="profile" class="page flex-col h-full">
+   <header class="glass-effect px-5 py-4 flex items-center gap-4 border-b border-gray-100"><button onclick="navigateTo('home')" class="p-2 hover:bg-gray-100 rounded-full transition-all">
+     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+     </svg></button>
+    <h1 class="text-xl font-bold text-gray-800">حسابي 👤</h1>
+   </header>
+   <main class="flex-1 overflow-y-auto px-5 py-4"><!-- Profile Card -->
+    <div class="glass-effect rounded-2xl p-6 card-shadow mb-6 text-center">
+     <div class="w-24 h-24 mx-auto rounded-full gradient-primary flex items-center justify-center text-5xl mb-4 ring-4 ring-white shadow-lg">
+      👦
+     </div>
+     <h2 class="text-xl font-bold text-gray-800 mb-1">أحمد محمد</h2>
+     <p class="text-gray-500 mb-4">الصف الرابع الابتدائي</p>
+     <div class="flex justify-center gap-6">
+      <div class="text-center">
+       <p class="text-2xl font-bold text-indigo-600">245</p>
+       <p class="text-xs text-gray-500">نجوم</p>
+      </div>
+      <div class="text-center">
+       <p class="text-2xl font-bold text-amber-500">12</p>
+       <p class="text-xs text-gray-500">أوسمة</p>
+      </div>
+      <div class="text-center">
+       <p class="text-2xl font-bold text-green-500">87%</p>
+       <p class="text-xs text-gray-500">إنجاز</p>
+      </div>
+     </div>
+    </div><!-- Settings -->
+    <div class="space-y-3"><button class="w-full glass-effect rounded-xl p-4 card-shadow flex items-center gap-4 text-right">
+      <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+       👤
+      </div><span class="flex-1 font-medium text-gray-800">تعديل الملف الشخصي</span>
+      <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button> <button class="w-full glass-effect rounded-xl p-4 card-shadow flex items-center gap-4 text-right">
+      <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+       👨‍👩‍👧
+      </div><span class="flex-1 font-medium text-gray-800">حساب الوالدين</span>
+      <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button> <button class="w-full glass-effect rounded-xl p-4 card-shadow flex items-center gap-4 text-right">
+      <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
+       🔔
+      </div><span class="flex-1 font-medium text-gray-800">إعدادات التنبيهات</span>
+      <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button> <button class="w-full glass-effect rounded-xl p-4 card-shadow flex items-center gap-4 text-right">
+      <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+       🎨
+      </div><span class="flex-1 font-medium text-gray-800">تخصيص المظهر</span>
+      <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button> <button class="w-full glass-effect rounded-xl p-4 card-shadow flex items-center gap-4 text-right">
+      <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+       📊
+      </div><span class="flex-1 font-medium text-gray-800">تقارير التقدم</span>
+      <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button> <button class="w-full glass-effect rounded-xl p-4 card-shadow flex items-center gap-4 text-right">
+      <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+       ❓
+      </div><span class="flex-1 font-medium text-gray-800">المساعدة</span>
+      <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+    </div>
+   </main>
+  </div><!-- Success Toast -->
+  <div id="success-toast" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 gradient-success text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none"><span class="text-xl">✓</span> <span class="font-medium" id="toast-message">تم بنجاح!</span>
+  </div>
+  <script>
+    // Default Configuration
+    const defaultConfig = {
+      app_title: 'Mission Kid',
+      welcome_message: 'مرحباً يا بطل! 🌟',
+      primary_color: '#667eea',
+      secondary_color: '#764ba2',
+      background_color: '#f5f0ff',
+      text_color: '#1f2937',
+      accent_color: '#38ef7d'
+    };
+
+    let config = { ...defaultConfig };
+    let timerRunning = false;
+    let timerSeconds = 25 * 60;
+    let timerInterval = null;
+
+    // Element SDK Integration
+    async function onConfigChange(newConfig) {
+      config = { ...defaultConfig, ...newConfig };
+      
+      const appTitleSplash = document.getElementById('app-title-splash');
+      if (appTitleSplash) {
+        appTitleSplash.textContent = config.app_title || defaultConfig.app_title;
+      }
+      
+      const welcomeText = document.getElementById('welcome-text');
+      if (welcomeText) {
+        welcomeText.textContent = config.welcome_message || defaultConfig.welcome_message;
+      }
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              config.primary_color = value;
+              if (window.elementSdk) {
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            }
+          },
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              if (window.elementSdk) {
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              if (window.elementSdk) {
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || 'Tajawal',
+          set: (value) => {
+            config.font_family = value;
+            if (window.elementSdk) {
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          }
+        },
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['app_title', config.app_title || defaultConfig.app_title],
+        ['welcome_message', config.welcome_message || defaultConfig.welcome_message]
+      ]);
+    }
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Navigation Function
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      const targetPage = document.getElementById(pageId);
+      if (targetPage) {
+        targetPage.classList.add('active');
+      }
+
+      // Update nav items
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+      });
+    }
+
+    // Timer Functions
+    function toggleTimer() {
+      const btn = document.getElementById('timer-btn');
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        btn.innerHTML = '▶️ استمرار';
+        timerRunning = false;
+      } else {
+        timerInterval = setInterval(updateTimer, 1000);
+        btn.innerHTML = '⏸️ إيقاف';
+        timerRunning = true;
+      }
+    }
+
+    function updateTimer() {
+      if (timerSeconds > 0) {
+        timerSeconds--;
+        const mins = Math.floor(timerSeconds / 60);
+        const secs = timerSeconds % 60;
+        document.getElementById('study-timer').textContent = 
+          `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      } else {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById('timer-btn').innerHTML = '▶️ ابدأ';
+        showToast('أحسنت! أكملت جلسة المذاكرة! 🌟');
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 25 * 60;
+      document.getElementById('study-timer').textContent = '25:00';
+      document.getElementById('timer-btn').innerHTML = '▶️ ابدأ';
+    }
+
+    // Chore completion
+    function completeChore(element) {
+      const checkbox = element.querySelector('.rounded-full');
+      const text = element.querySelector('.font-bold');
+      const stars = element.querySelector('.text-indigo-500');
+      
+      checkbox.classList.add('border-green-500', 'bg-green-500');
+      checkbox.innerHTML = '<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
+      text.classList.add('line-through', 'text-gray-400');
+      text.classList.remove('text-gray-800');
+      stars.textContent = stars.textContent.replace('+', '') + ' ✓';
+      stars.classList.remove('text-indigo-500');
+      stars.classList.add('text-gray-400');
+      element.classList.remove('border-pink-200');
+      
+      showToast('أحسنت! حصلت على نجوم جديدة! ⭐');
+    }
+
+    // Show Toast
+    function showToast(message) {
+      const toast = document.getElementById('success-toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+        toast.classList.remove('opacity-100');
+      }, 3000);
+    }
+
+    // Task Type Selection
+    document.querySelectorAll('.task-type-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.task-type-btn').forEach(b => {
+          b.classList.remove('border-indigo-500', 'bg-indigo-50');
+          b.classList.add('border-gray-200', 'bg-white');
+          b.querySelector('span:last-child').classList.remove('text-indigo-600');
+          b.querySelector('span:last-child').classList.add('text-gray-600');
+        });
+        this.classList.add('border-indigo-500', 'bg-indigo-50');
+        this.classList.remove('border-gray-200', 'bg-white');
+        this.querySelector('span:last-child').classList.add('text-indigo-600');
+        this.querySelector('span:last-child').classList.remove('text-gray-600');
+      });
+    });
+
+    // Star Selection
+    document.querySelectorAll('.star-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.star-btn').forEach(b => {
+          b.classList.remove('border-amber-400', 'bg-amber-50', 'text-amber-600');
+          b.classList.add('border-gray-200');
+        });
+        this.classList.add('border-amber-400', 'bg-amber-50', 'text-amber-600');
+        this.classList.remove('border-gray-200');
+      });
+    });
+
+    // Repeat Selection
+    document.querySelectorAll('.repeat-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.repeat-btn').forEach(b => {
+          b.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-600');
+          b.classList.add('border-gray-200', 'text-gray-600');
+        });
+        this.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-600');
+        this.classList.remove('border-gray-200', 'text-gray-600');
+      });
+    });
+
+    // Handle Add Task Form
+    function handleAddTask(event) {
+      event.preventDefault();
+      showToast('تم إضافة المهمة بنجاح! ✓');
+      setTimeout(() => {
+        navigateTo('schedule');
+      }, 1500);
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b11247be42ad821',t:'MTc2NjI1NDcwOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
